@@ -437,10 +437,12 @@ services:
       # How to notify. The body goes in the message content, never the embed,
       # so with no fields the embed is an empty shell: drop it entirely.
       # Diun's regexReplaceAll is (regex, replacement, input), not sprig's order.
+      # The [atlas] prefix separates this stack from skypaw's diun, which
+      # posts to the same channel.
       DIUN_NOTIF_DISCORD_WEBHOOKURL:  ${DIUN_DISCORD_WEBHOOK}
       DIUN_NOTIF_DISCORD_RENDERFIELDS: "false"
       DIUN_NOTIF_DISCORD_RENDEREMBEDS: "false"
-      DIUN_NOTIF_DISCORD_TEMPLATEBODY: '{{ if .Entry.Image.HubLink }}[**{{ regexReplaceAll ".*/" "" .Entry.Image.Path }}** {{ .Entry.Image.Tag }}]({{ .Entry.Image.HubLink }}){{ else }}**{{ regexReplaceAll ".*/" "" .Entry.Image.Path }}** {{ .Entry.Image.Tag }}{{ end }} {{ if eq (printf "%v" .Entry.Status) "new" }}available{{ else }}updated{{ end }}'
+      DIUN_NOTIF_DISCORD_TEMPLATEBODY: '[atlas] {{ if .Entry.Image.HubLink }}[**{{ regexReplaceAll ".*/" "" .Entry.Image.Path }}** {{ .Entry.Image.Tag }}]({{ .Entry.Image.HubLink }}){{ else }}**{{ regexReplaceAll ".*/" "" .Entry.Image.Path }}** {{ .Entry.Image.Tag }}{{ end }} {{ if eq (printf "%v" .Entry.Status) "new" }}available{{ else }}updated{{ end }}'
     volumes:
       - diun_data:/data
       - ./diun/watch.yml:/watch.yml:ro
