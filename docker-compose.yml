@@ -42,7 +42,7 @@ x-hardening: &hardening
 # UID on the VPS - bind-mounted data ends up owned by the host user.
 x-foundry-base: &foundry-base
   <<: *hardening
-  image: felddy/foundryvtt:14.367
+  image: felddy/foundryvtt:14.369
   restart: unless-stopped
   init: true
   # Memory: hard cap at 4g, soft floor at 512m (kernel keeps ≥512m resident
@@ -88,7 +88,7 @@ services:
     # (v1.0.41, v1.0.40, ...) - no rolling `v1` tag last we checked. To
     # bump: read the authcrunch release notes, change the tag below, then
     # `docker compose pull caddy && docker compose up -d caddy`.
-    image: ghcr.io/authcrunch/authcrunch:v1.0.43
+    image: ghcr.io/authcrunch/authcrunch:v1.4.1
     container_name: caddy
     restart: unless-stopped
     logging: *default-logging
@@ -216,7 +216,7 @@ services:
   # ─────────────────────────────────────────────────────────────────────
   uptime-kuma:
     <<: *hardening
-    image: louislam/uptime-kuma:2.5.4
+    image: louislam/uptime-kuma:2.5.6
     container_name: uptime-kuma
     restart: unless-stopped
     logging: *default-logging
@@ -352,7 +352,7 @@ services:
 
   dozzle:
     <<: *hardening
-    image: amir20/dozzle:v11.0.0
+    image: amir20/dozzle:v11.3.2
     container_name: dozzle
     restart: unless-stopped
     init: true
