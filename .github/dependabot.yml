@@ -3,6 +3,18 @@
 # pulled there and the containers are recreated.
 version: 2
 updates:
+  # The workflow's actions are locked in .github/workflows/actions.lock;
+  # Dependabot regenerates the entry when it bumps one.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+
   - package-ecosystem: docker-compose
     directory: /
     schedule:
