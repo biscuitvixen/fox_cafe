@@ -8,6 +8,9 @@ updates:
     schedule:
       interval: monthly
     # A compromised release is usually caught and pulled within days.
+    # GHCR gives Dependabot no publication date, so the cooldown is
+    # skipped for authcrunch and any other ghcr.io image: check the
+    # release's age by hand before merging one.
     cooldown:
       default-days: 7
     # A major version is a migration to plan, not a monthly bump: a new
