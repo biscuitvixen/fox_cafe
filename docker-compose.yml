@@ -35,14 +35,13 @@ x-hardening: &hardening
 # this with `<<: *foundry-base` and override the bits that differ
 # (container_name, hostname, license env vars, data volume).
 #
-# Image tag note: felddy uses `:14` as the rolling major-14 tag, which tracks
-# the latest v14 patch (e.g. 14.360 → 14.361 → 14.x) but won't jump to
-# v15. Pin to `:14.360` if you want to freeze the minor too. Foundry runs
-# as UID 1000 inside the container, which matches the default first-user
-# UID on the VPS - bind-mounted data ends up owned by the host user.
+# The image is pinned by tag and digest, since felddy rebuilds an existing
+# tag when its base image moves. Foundry runs as UID 1000 inside the
+# container, which matches the default first-user UID on the VPS -
+# bind-mounted data ends up owned by the host user.
 x-foundry-base: &foundry-base
   <<: *hardening
-  image: felddy/foundryvtt:14.369
+  image: felddy/foundryvtt:14.369@sha256:76497e09a7eeae769359eebdaae3bbcf39c9c826068f7dcc061b8b7e9bffaec8
   restart: unless-stopped
   init: true
   # Memory: hard cap at 4g, soft floor at 512m (kernel keeps ≥512m resident
@@ -86,9 +85,9 @@ services:
     #
     # Pinned to an exact patch version. Upstream only publishes patch tags
     # (v1.0.41, v1.0.40, ...) - no rolling `v1` tag last we checked. To
-    # bump: read the authcrunch release notes, change the tag below, then
+    # bump: read the authcrunch release notes, change the tag and digest, then
     # `docker compose pull caddy && docker compose up -d caddy`.
-    image: ghcr.io/authcrunch/authcrunch:v1.4.1
+    image: ghcr.io/authcrunch/authcrunch:v1.4.1@sha256:30973b307e2772b7a1fa242fa7d4a5adc424085dcaaf5407a07445ee2a3282bf
     container_name: caddy
     restart: unless-stopped
     logging: *default-logging
@@ -216,7 +215,7 @@ services:
   # ─────────────────────────────────────────────────────────────────────
   uptime-kuma:
     <<: *hardening
-    image: louislam/uptime-kuma:2.5.6
+    image: louislam/uptime-kuma:2.5.6@sha256:9912da7d7d9b6ddc0c2d904beb84d24689c1ed9c33b81419eb9008663a92a329
     container_name: uptime-kuma
     restart: unless-stopped
     logging: *default-logging
@@ -259,7 +258,7 @@ services:
   # with `Scope` set to the game subfolder they're allowed to touch.
   filebrowser:
     <<: *hardening
-    image: filebrowser/filebrowser:v2.63.23
+    image: filebrowser/filebrowser:v2.63.23@sha256:a469ea076d4a1b4b1d86a41d130f2f536cd9da996a2b1fb39c0d7635f9d89b9a
     container_name: filebrowser
     restart: unless-stopped
     logging: *default-logging
@@ -296,7 +295,7 @@ services:
   # it - only Dozzle is attached.
   docker-socket-proxy:
     <<: *hardening
-    image: tecnativa/docker-socket-proxy:v0.5.0
+    image: tecnativa/docker-socket-proxy:v0.5.0@sha256:1f5038b54f06c3e18422902cf00ba21803d1c97805aae032e5e6673d532d3459
     container_name: docker-socket-proxy
     restart: unless-stopped
     init: true
@@ -352,7 +351,7 @@ services:
 
   dozzle:
     <<: *hardening
-    image: amir20/dozzle:v11.3.2
+    image: amir20/dozzle:v11.3.2@sha256:0d8cf9702f422d65a7e8ad238785dc6b05b2b9c43c945f6bbdf3358ad5da5f6c
     container_name: dozzle
     restart: unless-stopped
     init: true
@@ -402,7 +401,7 @@ services:
   # DISCORD_CLIENT_ID/SECRET. Revoke it independently without touching auth.
   diun:
     <<: *hardening
-    image: crazymax/diun:4.33.0
+    image: crazymax/diun:4.33.0@sha256:e324b793eb32dfb7f74d3a39421ebf090141caaadee69b8f78da63112408ee25
     container_name: diun
     restart: unless-stopped
     init: true
@@ -474,7 +473,7 @@ services:
   #     # ^ copy the printed API key into /etc/crowdsec/bouncers/crowdsec-firewall-bouncer.yaml on the host
   crowdsec:
     <<: *hardening
-    image: crowdsecurity/crowdsec:v1.8.1
+    image: crowdsecurity/crowdsec:v1.8.1@sha256:0f2523fa61ef507f15d953045cface490cc880670c62f2755ced17524107f71a
     container_name: crowdsec
     restart: unless-stopped
     init: true
