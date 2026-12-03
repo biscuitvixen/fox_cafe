@@ -41,7 +41,7 @@ x-hardening: &hardening
 # bind-mounted data ends up owned by the host user.
 x-foundry-base: &foundry-base
   <<: *hardening
-  image: felddy/foundryvtt:14.369@sha256:76497e09a7eeae769359eebdaae3bbcf39c9c826068f7dcc061b8b7e9bffaec8
+  image: felddy/foundryvtt:14.370@sha256:31f69b964d637cc573e571992b14818e7f3bd4272ef8d2291511d4ada5636116
   restart: unless-stopped
   init: true
   # Memory: hard cap at 4g, soft floor at 512m (kernel keeps ≥512m resident
@@ -215,7 +215,7 @@ services:
   # ─────────────────────────────────────────────────────────────────────
   uptime-kuma:
     <<: *hardening
-    image: louislam/uptime-kuma:2.5.6@sha256:9912da7d7d9b6ddc0c2d904beb84d24689c1ed9c33b81419eb9008663a92a329
+    image: louislam/uptime-kuma:2.5.12@sha256:8e4b6bef96417ec98a35dc103c99cc64fc229a01e584e56d95d9004d2003c02a
     container_name: uptime-kuma
     restart: unless-stopped
     logging: *default-logging
@@ -351,7 +351,7 @@ services:
 
   dozzle:
     <<: *hardening
-    image: amir20/dozzle:v11.3.2@sha256:0d8cf9702f422d65a7e8ad238785dc6b05b2b9c43c945f6bbdf3358ad5da5f6c
+    image: amir20/dozzle:v11.5.0@sha256:74600d62dd73a72a5d36fbd0c98af649203df921d74310b7ed383ef63392358e
     container_name: dozzle
     restart: unless-stopped
     init: true
@@ -401,7 +401,7 @@ services:
   # DISCORD_CLIENT_ID/SECRET. Revoke it independently without touching auth.
   diun:
     <<: *hardening
-    image: crazymax/diun:4.33.0@sha256:e324b793eb32dfb7f74d3a39421ebf090141caaadee69b8f78da63112408ee25
+    image: crazymax/diun:4.34.0@sha256:f350e8e7cc0e3b33d500e2fc462ac9273d8954327f32e2501b34b6bef5a0de3e
     container_name: diun
     restart: unless-stopped
     init: true
@@ -473,7 +473,7 @@ services:
   #     # ^ copy the printed API key into /etc/crowdsec/bouncers/crowdsec-firewall-bouncer.yaml on the host
   crowdsec:
     <<: *hardening
-    image: crowdsecurity/crowdsec:v1.8.1@sha256:0f2523fa61ef507f15d953045cface490cc880670c62f2755ced17524107f71a
+    image: crowdsecurity/crowdsec:v1.8.2@sha256:65b74942f7e7ed5c60fde4ac15fc4ba715904c398c8b16dd451f4907d90347d4
     container_name: crowdsec
     restart: unless-stopped
     init: true
