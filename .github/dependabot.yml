@@ -1,0 +1,25 @@
+# Image updates arrive as pull requests against the tag@digest pins in
+# docker-compose.yml. Merging one changes nothing on the VPS until it is
+# pulled there and the containers are recreated.
+version: 2
+updates:
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: monthly
+    # A compromised release is usually caught and pulled within days.
+    cooldown:
+      default-days: 7
+    # A major version is a migration to plan, not a monthly bump: a new
+    # Foundry major moves every world to a new data format.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    # authcrunch is left out of the group so that it gets its own pull
+    # request: each release has to be checked against the Discord auth
+    # gate before it is merged, and that check should not hold up the
+    # rest of the stack.
+    groups:
+      images:
+        patterns: ["*"]
+        exclude-patterns: ["*authcrunch*"]

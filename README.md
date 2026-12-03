@@ -116,8 +116,11 @@ Quick reference:
   Container json-file logs are capped at 3×10MB per service via the
   `x-logging` anchor in compose - adjust there if you need more retention.
 - Health: kuma.bluefox.cafe
-- Container updates: all images are pinned. Bump tags manually after reading
-  release notes (especially Caddy/authcrunch and Foundry).
+- Container updates: all images are pinned by tag and digest. Dependabot
+  proposes updates monthly, a week after release, as one grouped pull
+  request plus a separate one for authcrunch; major versions are left to
+  bump by hand. Read the release notes before merging (especially
+  Caddy/authcrunch and Foundry).
 - Manual update: `docker compose pull && docker compose up -d`
 
 ### Rotating the JWT signing key
