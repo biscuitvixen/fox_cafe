@@ -236,7 +236,11 @@ services:
       - "127.0.0.1:3001:3001"
     volumes:
       - ./data/uptime-kuma:/app/data
-    networks: [web]
+    # Fixed address so the CrowdSec whitelist can name Kuma alone; its
+    # public-URL monitors hairpin back through Caddy many times a minute.
+    networks:
+      web:
+        ipv6_address: fd42:f0c5:cafe::30
 
   # Filebrowser - shared across all games. Per-user scoping is configured
   # inside filebrowser itself (Settings → Users), not at the mount layer.
@@ -559,6 +563,13 @@ networks:
   web:
     driver: bridge
     name: foundry_web   # explicit name so we don't get foundry-stack_web
+    # IPv6 so inbound v6 is NATed to Caddy rather than relayed by docker-proxy,
+    # which rewrites the client to the gateway IP and blinds CrowdSec.
+    enable_ipv6: true
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+        - subnet: fd42:f0c5:cafe::/64
 
   # Isolated network shared by Dozzle, Diun, and the socket proxy.
   # `internal: true` blocks outbound traffic from these containers to the
