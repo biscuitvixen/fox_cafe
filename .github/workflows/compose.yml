@@ -1,0 +1,82 @@
+# Checks a change to the stack before it reaches atlas: every compose
+# stack must parse with only the variables .env.example defines, and
+# every image the production stack pulls must be pinned by digest to a
+# manifest that exists and carries a build for the VPS. Nothing here
+# starts a container; the services that matter need real secrets, and
+# the live checks belong to security/security-check.sh and Kuma.
+name: compose
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      # Architecture atlas runs; a pinned image must include it.
+      VPS_PLATFORM: linux/amd64
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      # Any output from config -q is a warning, most often a variable that
+      # .env.example no longer defines, so it fails the job.
+      - name: Validate each compose stack
+        run: |
+          cp .env.example .env
+          status=0
+          for overlay in "" overlays/dev.yml overlays/prod.yml; do
+            args=(-f docker-compose.yml ${overlay:+-f "$overlay"})
+            if ! out=$(docker compose "${args[@]}" config -q 2>&1) || [[ -n $out ]]; then
+              echo "::error::docker-compose.yml ${overlay}: ${out:-config failed}"
+              status=1
+            fi
+          done
+          exit "$status"
+
+      # The production stack is what gets deployed, so its images are the
+      # ones held to the pinning rule. The dev overlay's local Caddy is not.
+      - name: Check every production image is pinned and pullable
+        run: |
+          mapfile -t images < <(
+            docker compose -f docker-compose.yml -f overlays/prod.yml config --images | sort -u
+          )
+          status=0
+          for image in "${images[@]}"; do
+            if [[ $image != *@sha256:* ]]; then
+              echo "::error::$image is not pinned by digest"
+              status=1
+              continue
+            fi
+            # An index lists its platforms; a single-platform manifest
+            # carries its own in the image config.
+            # Docker Hub rate-limits anonymous lookups per IP, and runner IPs
+            # are shared; a refusal skips the image rather than failing it.
+            if ! manifest=$(docker buildx imagetools inspect --format '{{json .Manifest}}' "$image" 2>&1); then
+              if grep -qiE '429|toomanyrequests' <<<"$manifest"; then
+                echo "::warning::$image: skipped, registry rate limit reached"
+                continue
+              fi
+              echo "::error::$image: registry lookup failed: $manifest"
+              status=1
+              continue
+            fi
+            platforms=$(jq -r '.manifests[]?.platform | select(.) | "\(.os)/\(.architecture)"' <<<"$manifest")
+            if [[ -z $platforms ]]; then
+              platforms=$(docker buildx imagetools inspect --format '{{json .Image}}' "$image" |
+                jq -r '"\(.os)/\(.architecture)"')
+            fi
+            if ! grep -qxF "$VPS_PLATFORM" <<<"$platforms"; then
+              echo "::error::$image has no $VPS_PLATFORM build"
+              status=1
+              continue
+            fi
+            echo "ok $image"
+          done
+          exit "$status"
